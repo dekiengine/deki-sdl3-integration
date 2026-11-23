@@ -11,6 +11,14 @@ alongside one that has them.
 ## Unreleased
 
 ### Added
+- **`SDL3SampleOutput`**: a game that makes its own samples (a sound chip of
+  its own, say) plays them through the sound card with
+  `Start(sampleRate, fill, context)` and `Stop()`, on a computer and in the
+  editor's Play view. For a game without deki-audio.
+- **The editor's sound switch is obeyed.** While the SDL hint
+  `DEKI_AUDIO_MUTED` is set (the Play view's speaker button sets it),
+  `SDL3SampleOutput` and `SDL3AudioSetup`'s output play silence; the game's
+  sound goes on in step.
 - **Sound.** `SDL3AudioSetup` plays deki-audio's mixer through the computer's
   speakers, or the browser's in a Web build: Sample Rate (48000), Channels
   and Initial Volume. It starts with the first sound. Without deki-audio in

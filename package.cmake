@@ -13,6 +13,7 @@ set(PACKAGE_SOURCES
     SDL3Gamepad.cpp
     SDL3Audio.cpp
     SDL3AudioSetup.cpp
+    SDL3SampleOutput.cpp
 )
 set(PACKAGE_ENTRY SDL3Package.cpp)
 # deki-audio links only when the project has it: see the audio feature.

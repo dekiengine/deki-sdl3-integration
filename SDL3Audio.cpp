@@ -27,6 +27,12 @@ void SDLCALL FillStream(void* userdata, SDL_AudioStream* stream, int additionalA
     {
         const int frames = std::min(kChunkFrames, (additionalAmount + frameBytes - 1) / frameBytes);
         mixer.Render(chunk, static_cast<size_t>(frames));
+        // Mixed all the same, so the game's sound goes on in step; what hosts
+        // the game (the editor's Play view) may want it not heard.
+        if (SDL_GetHintBoolean("DEKI_AUDIO_MUTED", false))
+        {
+            SDL_memset(chunk, 0, static_cast<size_t>(frames) * frameBytes);
+        }
         SDL_PutAudioStreamData(stream, chunk, frames * frameBytes);
         additionalAmount -= frames * frameBytes;
     }
