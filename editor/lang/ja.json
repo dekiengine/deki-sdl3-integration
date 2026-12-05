@@ -15,5 +15,14 @@
     "Show frames through OpenGL where the platform has it. The frame is then built on the GPU, and 3D draws straight into it instead of being read back. The frame buffer becomes RGB565A8, whatever the platform's screen format, so 2D can be composed in layers. Off, or without OpenGL, SDL's GPU API shows the frame buffer as it is.": "プラットフォームに OpenGL があれば、フレームを OpenGL で表示します。フレームは GPU 上で組み立てられ、3D は読み戻されずに直接そこへ描かれます。2D をレイヤーで合成できるよう、フレームバッファーはプラットフォームの画面フォーマットにかかわらず RGB565A8 になります。オフのとき、または OpenGL がないときは、SDL の GPU API がフレームバッファーをそのまま表示します。",
     "Enable Gamepad": "ゲームパッドを有効化",
     "Feeds desktop keyboard, mouse and gamepad input to the engine.": "デスクトップのキーボード、マウス、ゲームパッドの入力をエンジンに渡します。",
-    "Read gamepads as keys, the same keys a handheld's buttons send: D-pad and left stick are the arrows, A and Start Enter, B Esc, X Space, Y Tab, Back Backspace, LB and RB Q and E, LT and RT Z and C. Its events come from the input source \"Gamepad\".": "ゲームパッドを、携帯ゲーム機のボタンが送るのと同じキーとして読み取ります。D-pad と左スティックは矢印キー、A と Start は Enter、B は Esc、X は Space、Y は Tab、Back は Backspace、LB と RB は Q と E、LT と RT は Z と C です。イベントは入力ソース \"Gamepad\" から届きます。"
+    "Read gamepads as keys, the same keys a handheld's buttons send: D-pad and left stick are the arrows, A and Start Enter, B Esc, X Space, Y Tab, Back Backspace, LB and RB Q and E, LT and RT Z and C. Its events come from the input source \"Gamepad\".": "ゲームパッドを、携帯ゲーム機のボタンが送るのと同じキーとして読み取ります。D-pad と左スティックは矢印キー、A と Start は Enter、B は Esc、X は Space、Y は Tab、Back は Backspace、LB と RB は Q と E、LT と RT は Z と C です。イベントは入力ソース \"Gamepad\" から届きます。",
+    "1 for mono, 2 for stereo.": "1 はモノラル、2 はステレオです。",
+    "Channels": "チャンネル数",
+    "Initial Volume": "初期音量",
+    "Plays the game's audio through the computer's speakers.": "コンピューターのスピーカーでゲームの音を再生します。",
+    "SDL3 Audio": "SDL3 オーディオ",
+    "SDL3 Audio Setup": "SDL3 オーディオセットアップ",
+    "Sample Rate": "サンプルレート",
+    "Samples per second the game mixes at. 48000 suits most computers; SDL converts to the device's own rate when it differs.": "ゲームがミックスする 1 秒あたりのサンプル数です。48000 はほとんどのコンピューターに合います。デバイス自身のレートと異なる場合は SDL が変換します。",
+    "The master volume at startup, 0 to 100.": "起動時のマスター音量 (0 から 100) です。"
 }
