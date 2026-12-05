@@ -8,7 +8,7 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.50.0
 
 ### Added
 - **`SDL3SampleOutput`**: a game that makes its own samples (a sound chip of
@@ -25,6 +25,10 @@ alongside one that has them.
   the project it does nothing and the game starts as usual.
 - The editor's Play view plays the game's sound too, from Play until Stop,
   and pauses it with the game.
+
+### Changed
+- `minEngine` 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
+  this package's previous version.
 
 ## 0.40.0
 
