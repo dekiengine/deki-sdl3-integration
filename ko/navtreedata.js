@@ -28,17 +28,17 @@ var NAVTREE =
     [ "컴포넌트", "index.html#components", null ],
     [ "기능 플래그", "index.html#feature-flags", null ],
     [ "컴포넌트 레퍼런스", "index.html#component-reference", [
+      [ "SDL3AudioSetup", "index.html#c-sdl3audiosetup", null ],
       [ "SDL3DisplaySetup", "index.html#c-sdl3displaysetup", null ],
       [ "SDL3InputSetup", "index.html#c-sdl3inputsetup", null ]
     ] ],
     [ "변경 내역", "index.html#changelog", [
-      [ "0.40.0", "index.html#autotoc_md0", null ],
-      [ "Changed", "index.html#autotoc_md1", null ],
-      [ "Added", "index.html#autotoc_md2", null ],
-      [ "0.30.0", "index.html#autotoc_md3", null ],
+      [ "0.50.0", "index.html#autotoc_md0", null ],
+      [ "Added", "index.html#autotoc_md1", null ],
+      [ "Changed", "index.html#autotoc_md2", null ],
+      [ "0.40.0", "index.html#autotoc_md3", null ],
       [ "Changed", "index.html#autotoc_md4", null ],
-      [ "Declares the capabilities it uses", "index.html#autotoc_md5", null ],
-      [ "Added", "index.html#autotoc_md6", null ]
+      [ "Added", "index.html#autotoc_md5", null ]
     ] ]
   ] ]
 ];
