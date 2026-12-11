@@ -21,10 +21,9 @@ SDL3SampleOutput::FillFn s_SampleFill = nullptr;
 void* s_SampleContext = nullptr;
 bool s_SampleStartedAudio = false;
 
-void SDLCALL FillSamples(void* userdata, SDL_AudioStream* stream, int additionalAmount, int totalAmount)
+void SDLCALL FillSamples([[maybe_unused]] void* userdata, SDL_AudioStream* stream, int additionalAmount,
+                         [[maybe_unused]] int totalAmount)
 {
-    (void)userdata;
-    (void)totalAmount;
     const int frameBytes = static_cast<int>(sizeof(int16_t));
     int16_t chunk[kSampleChunkFrames];
     while (additionalAmount > 0 && s_SampleFill)

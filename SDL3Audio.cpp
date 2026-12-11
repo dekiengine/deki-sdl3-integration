@@ -15,9 +15,8 @@ namespace
 // Frames mixed per pass of the callback, on its stack.
 constexpr int kChunkFrames = 512;
 
-void SDLCALL FillStream(void* userdata, SDL_AudioStream* stream, int additionalAmount, int totalAmount)
+void SDLCALL FillStream(void* userdata, SDL_AudioStream* stream, int additionalAmount, [[maybe_unused]] int totalAmount)
 {
-    (void)totalAmount;
     const auto* audio = static_cast<const SDL3Audio*>(userdata);
     const int channels = audio->GetChannels();
     const int frameBytes = channels * static_cast<int>(sizeof(int16_t));

@@ -56,7 +56,7 @@ static void StopPlayAudio()
 extern "C"
 {
     // Registers the package's components once. Returns how many there are.
-    DEKI_SDL3_API int DekiSDL3EnsureRegistered(void)
+    DEKI_SDL3_API int DekiSDL3EnsureRegistered()
     {
         if (s_SDL3Registered)
         {
@@ -74,12 +74,12 @@ extern "C"
     // Plugin metadata
     // =============================================================================
 
-    DEKI_PLUGIN_API const char* DekiPluginGetName(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetName()
     {
         return "Deki SDL3 Package";
     }
 
-    DEKI_PLUGIN_API const char* DekiPluginGetVersion(void)
+    DEKI_PLUGIN_API const char* DekiPluginGetVersion()
     {
 #ifdef DEKI_PACKAGE_VERSION
         return DEKI_PACKAGE_VERSION;
@@ -88,12 +88,12 @@ extern "C"
 #endif
     }
 
-    DEKI_PLUGIN_API int DekiPluginInit(void)
+    DEKI_PLUGIN_API int DekiPluginInit()
     {
         return 0;
     }
 
-    DEKI_PLUGIN_API void DekiPluginShutdown(void)
+    DEKI_PLUGIN_API void DekiPluginShutdown()
     {
 #if DEKI_SDL3_HAS_AUDIO
         StopPlayAudio();
@@ -102,7 +102,7 @@ extern "C"
         Deki::Time::SetTimeProvider(nullptr);
     }
 
-    DEKI_PLUGIN_API int DekiPluginGetComponentCount(void)
+    DEKI_PLUGIN_API int DekiPluginGetComponentCount()
     {
         return ::DekiSDL3GetAutoComponentCount();
     }
@@ -112,7 +112,7 @@ extern "C"
         return ::DekiSDL3GetAutoComponentMeta(index);
     }
 
-    DEKI_PLUGIN_API void DekiPluginRegisterComponents(void)
+    DEKI_PLUGIN_API void DekiPluginRegisterComponents()
     {
         DekiSDL3EnsureRegistered();
     }
@@ -122,9 +122,8 @@ extern "C"
     // Play mode: the game's sound in the Play view
     // =============================================================================
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModeStart(void* scene)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModeStart([[maybe_unused]] void* scene)
     {
-        (void)scene;
         StopPlayAudio();
         s_PlayAudio = new SDL3Audio();
         if (!s_PlayAudio->Initialize())
@@ -137,17 +136,17 @@ extern "C"
         DekiAudio::AudioOutput::SetCurrent(s_PlayAudio);
     }
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop(void)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModeStop()
     {
         StopPlayAudio();
     }
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModePause(void)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModePause()
     {
         DekiAudio::Mixer::Instance().SetAllPaused(true);
     }
 
-    DEKI_PLUGIN_API void DekiPluginOnPlayModeResume(void)
+    DEKI_PLUGIN_API void DekiPluginOnPlayModeResume()
     {
         DekiAudio::Mixer::Instance().SetAllPaused(false);
     }
@@ -157,7 +156,7 @@ extern "C"
     // Package-specific API, with names that do not clash when DLLs link each other
     // =============================================================================
 
-    DEKI_SDL3_API const char* DekiSDL3GetName(void)
+    DEKI_SDL3_API const char* DekiSDL3GetName()
     {
         return "SDL3";
     }
