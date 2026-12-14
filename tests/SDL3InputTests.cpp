@@ -7,6 +7,7 @@
 #include <gtest/gtest.h>
 
 #include "SDL3Input.h"
+#include "DekiInput.h"
 #include "Keys.h"
 
 #include <SDL3/SDL.h>
@@ -40,6 +41,15 @@ protected:
         e.type = type;
         e.key.key = key;
         e.key.down = (type == SDL_EVENT_KEY_DOWN);
+        SDL_PushEvent(&e);
+    }
+
+    // The tests pass string literals, which outlive SDL's queue.
+    void Text(const char* utf8)
+    {
+        SDL_Event e{};
+        e.type = SDL_EVENT_TEXT_INPUT;
+        e.text.text = utf8;
         SDL_PushEvent(&e);
     }
 
@@ -147,6 +157,49 @@ TEST_F(SDL3InputTest, ClosingTheWindowIsAQuit)
     EXPECT_TRUE(input.CheckForQuit());
     ASSERT_EQ(events.size(), 1u);
     EXPECT_EQ(events[0].type, InputEventType::AppQuit);
+}
+
+TEST_F(SDL3InputTest, TypedTextBecomesCharacters)
+{
+    // Text from SDL with no key before it (an input method, or typing that
+    // comes alone): one KeyDown a character, with the key a plain character
+    // has, or 0 past ASCII.
+    Text("A");
+    Text("\xE6\x97\xA5\xC3\xB1");
+    input.Update();
+    ASSERT_EQ(events.size(), 3u);
+    EXPECT_EQ(events[0].type, InputEventType::KeyDown);
+    EXPECT_EQ(events[0].character, uint32_t('A'));
+    EXPECT_EQ(events[0].key, uint32_t('a'));
+    EXPECT_EQ(events[1].character, 0x65E5u);
+    EXPECT_EQ(events[1].key, 0u);
+    EXPECT_EQ(events[2].character, 0xF1u);
+    EXPECT_FALSE(input.IsKeyPressed(0)) << "typed text holds no key down";
+}
+
+TEST_F(SDL3InputTest, BrokenTextIsSkipped)
+{
+    // A lone continuation byte and a cut-off sequence give nothing; the
+    // letters round them still arrive.
+    Text("a\x80"
+         "b\xE6\x97");
+    input.Update();
+    ASSERT_EQ(events.size(), 2u);
+    EXPECT_EQ(events[0].character, uint32_t('a'));
+    EXPECT_EQ(events[1].character, uint32_t('b'));
+}
+
+TEST_F(SDL3InputTest, WithoutAWindowKeysAreNotHeld)
+{
+    // Asking for typed text turns typing on only for a window with the
+    // keyboard; with none, a key goes straight away, as before.
+    DekiInput::DekiInput::WantTextInput(true);
+    Key(SDL_EVENT_KEY_DOWN, SDLK_A);
+    input.Update();
+    DekiInput::DekiInput::WantTextInput(false);
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(events[0].key, uint32_t('a'));
+    EXPECT_EQ(events[0].character, 0u);
 }
 
 TEST_F(SDL3InputTest, NothingIsReadWhenNotInitialized)

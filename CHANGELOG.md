@@ -8,6 +8,17 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Fixed
+- **Typing in a text box gives the letters typed.** Shift typed nothing (`A`
+  came out `a`, `!` came out `1`), letters past English (ñ, é, ü) were
+  dropped, and an input method could not type Japanese, Chinese or Korean.
+  While a text box has the focus, the window turns the system's typing on and
+  each KeyDown carries its character; an accent key waits for its letter
+  (`^` then `e` gives `ê`). Typing is off otherwise, so the keys a game plays
+  with never go to an input method.
+
 ## 0.60.0
 
 ### Changed

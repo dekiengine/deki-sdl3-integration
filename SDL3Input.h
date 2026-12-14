@@ -23,8 +23,25 @@ private:
     int32_t m_MouseX, m_MouseY;
     bool m_MousePressed;
 
+    // The window SDL's text typing is on for, 0 while it is off. It is on
+    // only while DekiInput::WantsTextInput(), so the keys a game plays with
+    // never go to an input method.
+    SDL_WindowID m_TextInputWindow = 0;
+
+    // A KeyDown that types, held until SDL's text for it arrives (just
+    // after it) so the one event carries both the key and the character.
+    bool m_HasPendingKey = false;
+    DekiInput::InputEvent m_PendingKey{};
+    // Ctrl, Alt or the system key was held with it: a shortcut, sent even
+    // when no text comes.
+    bool m_PendingKeyIsShortcut = false;
+
     void ProcessSDLEvent(const SDL_Event& event);
     void NotifyCallbacks(const DekiInput::InputEvent& event);
+    void SyncTextInput();
+    void StopTextInput();
+    void FlushPendingKey();
+    void SendTypedText(const char* utf8);
     uint32_t ConvertSDLKeyToGeneric(SDL_Keycode sdlKey);
 
 public:
