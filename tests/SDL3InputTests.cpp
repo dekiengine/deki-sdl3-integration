@@ -202,6 +202,63 @@ TEST_F(SDL3InputTest, WithoutAWindowKeysAreNotHeld)
     EXPECT_EQ(events[0].character, 0u);
 }
 
+TEST_F(SDL3InputTest, ThePasteShortcutIsAKeyWhileNothingWantsText)
+{
+    // A game may use Ctrl+V itself; the clipboard is left alone.
+    SDL_Event e{};
+    e.type = SDL_EVENT_KEY_DOWN;
+    e.key.key = SDLK_V;
+    e.key.mod = SDL_KMOD_LCTRL;
+    e.key.down = true;
+    SDL_PushEvent(&e);
+    input.Update();
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(events[0].key, Keys::V);
+    EXPECT_EQ(events[0].character, 0u);
+}
+
+TEST_F(SDL3InputTest, ThePasteShortcutSendsTheClipboardToATextBox)
+{
+    // SDL's dummy video driver keeps a clipboard of its own: the one of the
+    // person running the tests is neither read nor changed.
+    SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "dummy");
+    ASSERT_TRUE(SDL_InitSubSystem(SDL_INIT_VIDEO)) << SDL_GetError();
+    ASSERT_STREQ(SDL_GetCurrentVideoDriver(), "dummy");
+    ASSERT_TRUE(SDL_SetClipboardText("P\xC3\xB1 1\r\n"));
+    input.Update();
+    events.clear();
+
+    const auto press = [&](SDL_Keymod mod)
+    {
+        SDL_Event e{};
+        e.type = SDL_EVENT_KEY_DOWN;
+        e.key.key = SDLK_V;
+        e.key.mod = mod;
+        e.key.down = true;
+        SDL_PushEvent(&e);
+        input.Update();
+    };
+    DekiInput::DekiInput::WantTextInput(true);
+    press(SDL_KMOD_LCTRL);
+    const std::vector<InputEvent> pasted = events;
+    events.clear();
+    // Ctrl and Alt together are AltGr, which types: no paste.
+    press(SDL_KMOD_LCTRL | SDL_KMOD_RALT);
+    DekiInput::DekiInput::WantTextInput(false);
+    SDL_QuitSubSystem(SDL_INIT_VIDEO);
+    SDL_ResetHint(SDL_HINT_VIDEO_DRIVER);
+
+    ASSERT_EQ(pasted.size(), 5u);
+    const uint32_t characters[] = { 'P', 0xF1, ' ', '1', '\n' };
+    for (size_t i = 0; i < pasted.size(); ++i)
+    {
+        EXPECT_EQ(pasted[i].type, InputEventType::KeyDown);
+        EXPECT_EQ(pasted[i].key, 0u);
+        EXPECT_EQ(pasted[i].character, characters[i]);
+    }
+    EXPECT_LE(events.size(), 1u);
+}
+
 TEST_F(SDL3InputTest, NothingIsReadWhenNotInitialized)
 {
     input.Shutdown();

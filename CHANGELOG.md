@@ -10,6 +10,10 @@ alongside one that has them.
 
 ## Unreleased
 
+### Added
+- **Ctrl+V (Cmd+V on a Mac) pastes into a text box.** The clipboard is read
+  only then, and only while a text box has the focus.
+
 ### Fixed
 - **Typing in a text box gives the letters typed.** Shift typed nothing (`A`
   came out `a`, `!` came out `1`), letters past English (ñ, é, ü) were

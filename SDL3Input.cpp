@@ -1,6 +1,7 @@
 #include "SDL3Input.h"
 #include "DekiInput.h"  // from deki-input
 #include "Keys.h"  // from deki-input
+#include "TypedText.h"  // from deki-input
 
 #include <deki/Engine.h>
 #include <deki/providers/IRenderSystem.h>
@@ -43,53 +44,6 @@ void WindowToFramebuffer(SDL_WindowID windowID, float& x, float& y)
 
     x *= static_cast<float>(fbW) / static_cast<float>(winW);
     y *= static_cast<float>(fbH) / static_cast<float>(winH);
-}
-
-// The next code point of UTF-8 text, moving `text` past it. 0 at the end. A
-// broken sequence is skipped a byte at a time and gives nothing.
-uint32_t NextCodePoint(const char*& text)
-{
-    while (*text)
-    {
-        const auto lead = static_cast<unsigned char>(*text);
-        int length = 0;
-        uint32_t point = 0;
-        if (lead < 0x80)
-        {
-            ++text;
-            return lead;
-        }
-        if ((lead & 0xE0) == 0xC0)
-        {
-            length = 2;
-            point = lead & 0x1F;
-        }
-        else if ((lead & 0xF0) == 0xE0)
-        {
-            length = 3;
-            point = lead & 0x0F;
-        }
-        else if ((lead & 0xF8) == 0xF0)
-        {
-            length = 4;
-            point = lead & 0x07;
-        }
-        bool whole = length > 0;
-        for (int i = 1; whole && i < length; ++i)
-        {
-            const auto next = static_cast<unsigned char>(text[i]);
-            whole = (next & 0xC0) == 0x80;
-            point = (point << 6) | (next & 0x3F);
-        }
-        if (!whole)
-        {
-            ++text;
-            continue;
-        }
-        text += length;
-        return point;
-    }
-    return 0;
 }
 }  // namespace
 
@@ -224,6 +178,15 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
             inputEvent.type = DekiInput::InputEventType::KeyDown;
             inputEvent.key = genericKey;
             inputEvent.pressed = true;
+            // While a text box wants text, the paste shortcut is the clipboard's
+            // text, not a V. With Alt as well it is AltGr, which types.
+            const bool shortcut = (event.key.mod & (SDL_KMOD_CTRL | SDL_KMOD_GUI)) != 0;
+            if (shortcut && (event.key.mod & SDL_KMOD_ALT) == 0 && genericKey == DekiInput::Keys::V &&
+                DekiInput::DekiInput::WantsTextInput())
+            {
+                SendClipboard();
+                break;
+            }
             // A key that can type waits for its text while typing is on.
             if (m_TextInputWindow != 0 && genericKey >= 32 && genericKey < 127)
             {
@@ -325,7 +288,7 @@ void SDL3Input::FlushPendingKey()
     }
     m_HasPendingKey = false;
     // Without Ctrl, Alt or the system key, a key that typed no text is an
-    // accent key waiting for its letter (^ then e gives ê): sent alone, a
+    // accent key waiting for its letter (^ then e gives Ãª): sent alone, a
     // text box would type the ^ as well. It still counts as held.
     if (m_PendingKeyIsShortcut)
     {
@@ -335,36 +298,36 @@ void SDL3Input::FlushPendingKey()
 
 void SDL3Input::SendTypedText(const char* utf8)
 {
-    namespace Keys = DekiInput::Keys;
     if (!utf8)
     {
         return;
     }
     // One KeyDown per character. The first goes on the key that typed it; the
-    // rest (an input method's word, a dead key's two letters) stand alone,
-    // with the key a plain character would have, or 0 past ASCII.
-    while (const uint32_t character = NextCodePoint(utf8))
+    // rest (an input method's word, a dead key's two letters) stand alone.
+    DekiInput::TypedText::SendTyped(utf8, static_cast<uint32_t>(SDL_GetTicks()),
+                                    [this](DekiInput::InputEvent& typed)
+                                    {
+                                        if (m_HasPendingKey)
+                                        {
+                                            const uint32_t character = typed.character;
+                                            typed = m_PendingKey;
+                                            typed.character = character;
+                                            m_HasPendingKey = false;
+                                        }
+                                        NotifyCallbacks(typed);
+                                    });
+}
+
+void SDL3Input::SendClipboard()
+{
+    char* text = SDL_GetClipboardText();
+    if (!text)
     {
-        if (character < 32 || character == 127)
-        {
-            continue;
-        }
-        DekiInput::InputEvent typed{};
-        if (m_HasPendingKey)
-        {
-            typed = m_PendingKey;
-            m_HasPendingKey = false;
-        }
-        else
-        {
-            typed.type = DekiInput::InputEventType::KeyDown;
-            typed.key = character < 127 ? Keys::ForCharacter(character) : 0;
-            typed.pressed = true;
-            typed.timestamp = static_cast<uint32_t>(SDL_GetTicks());
-        }
-        typed.character = character;
-        NotifyCallbacks(typed);
+        return;
     }
+    DekiInput::TypedText::SendPasted(text, static_cast<uint32_t>(SDL_GetTicks()),
+                                     [this](const DekiInput::InputEvent& pasted) { NotifyCallbacks(pasted); });
+    SDL_free(text);
 }
 
 void SDL3Input::RegisterEventCallback(const DekiInput::InputEventCallback& callback)

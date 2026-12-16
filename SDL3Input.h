@@ -42,6 +42,7 @@ private:
     void StopTextInput();
     void FlushPendingKey();
     void SendTypedText(const char* utf8);
+    void SendClipboard();
     uint32_t ConvertSDLKeyToGeneric(SDL_Keycode sdlKey);
 
 public:
