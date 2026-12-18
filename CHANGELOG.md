@@ -17,7 +17,8 @@ alongside one that has them.
   While a text box has the focus, the window turns the system's typing on and
   each KeyDown carries its character; an accent key waits for its letter
   (`^` then `e` gives `ê`). Typing is off otherwise, so the keys a game plays
-  with never go to an input method.
+  with never go to an input method. Needs `deki-input` 0.60.1, which says when
+  a text box asks: `minEngine` is 0.60.1.
 
 ## 0.60.0
 
