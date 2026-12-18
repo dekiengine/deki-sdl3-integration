@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-sdl3-integration<span id="projectnumber">&#160;0.60.0</span>
+   <div id="projectname">deki-sdl3-integration<span id="projectnumber">&#160;0.60.1</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-sdl3-integration.png" alt=""/>
 </div>
     <p>SDL3（3.2.8）によるデスクトップ向けのディスプレイ、入力、ファイルシステム。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-sdl3-integration">github.com/dekiengine/deki-sdl3-integration</a> · 最新リリース: 0.60.0 · エンジン 0.50.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a></p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-sdl3-integration">github.com/dekiengine/deki-sdl3-integration</a> · 最新リリース: 0.60.1 · エンジン 0.60.1 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-sdl3-integration &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>SDL3 Integration</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -218,30 +218,22 @@ SDL3InputSetup</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.0</h2>
+0.60.1</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Fixed</h2>
+<ul>
+<li><b>Typing in a text box gives the letters typed.</b> Shift typed nothing (<span class="tt">A</span> came out <span class="tt">a</span>, <span class="tt">!</span> came out <span class="tt">1</span>), letters past English (ñ, é, ü) were dropped, and an input method could not type Japanese, Chinese or Korean. While a text box has the focus, the window turns the system's typing on and each KeyDown carries its character; an accent key waits for its letter (<span class="tt">^</span> then <span class="tt">e</span> gives <span class="tt">ê</span>). Typing is off otherwise, so the keys a game plays with never go to an input method. Needs <span class="tt">deki-input</span> 0.60.1, which says when a text box asks: <span class="tt">minEngine</span> is 0.60.1.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Changed</h2>
 <ul>
 <li>Code moved off C idioms, with no change in behaviour: <span class="tt">[[maybe_unused]]</span> in place of <span class="tt">(void)x</span>, <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.50.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Added</h2>
-<ul>
-<li><b><span class="tt">SDL3SampleOutput</span></b>: a game that makes its own samples (a sound chip of its own, say) plays them through the sound card with <span class="tt">Start(sampleRate, fill, context)</span> and <span class="tt">Stop()</span>, on a computer and in the editor's Play view. For a game without deki-audio.</li>
-<li><b>The editor's sound switch is obeyed.</b> While the SDL hint <span class="tt">DEKI_AUDIO_MUTED</span> is set (the Play view's speaker button sets it), <span class="tt">SDL3SampleOutput</span> and <span class="tt">SDL3AudioSetup</span>'s output play silence; the game's sound goes on in step.</li>
-<li><b>Sound.</b> <span class="tt">SDL3AudioSetup</span> plays deki-audio's mixer through the computer's speakers, or the browser's in a Web build: Sample Rate (48000), Channels and Initial Volume. It starts with the first sound. Without deki-audio in the project it does nothing and the game starts as usual.</li>
-<li>The editor's Play view plays the game's sound too, from Play until Stop, and pauses it with the game.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Changed</h2>
-<ul>
-<li><span class="tt">minEngine</span> 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps this package's previous version.</li>
-</ul>
 <p>それ以前のリリース: <a href="https://github.com/dekiengine/deki-sdl3-integration/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>パッケージのリフレクションデータから生成しています (エンジン 0.60.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
+<p>パッケージのリフレクションデータから生成しています (エンジン 0.60.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
