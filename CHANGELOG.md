@@ -14,6 +14,8 @@ alongside one that has them.
 - **Ctrl+V (Cmd+V on a Mac) pastes into a text box.** The clipboard is read
   only then, and only while a text box has the focus.
 
+## 0.60.1
+
 ### Fixed
 - **Typing in a text box gives the letters typed.** Shift typed nothing (`A`
   came out `a`, `!` came out `1`), letters past English (ñ, é, ü) were
@@ -21,7 +23,8 @@ alongside one that has them.
   While a text box has the focus, the window turns the system's typing on and
   each KeyDown carries its character; an accent key waits for its letter
   (`^` then `e` gives `ê`). Typing is off otherwise, so the keys a game plays
-  with never go to an input method.
+  with never go to an input method. Needs `deki-input` 0.60.1, which says when
+  a text box asks: `minEngine` is 0.60.1.
 
 ## 0.60.0
 
