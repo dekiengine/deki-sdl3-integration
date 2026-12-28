@@ -8,6 +8,17 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **The mouse wheel, and the right and middle buttons as events of their own**
+  (deki-input's `MouseWheel`, `MouseRightButtonDown`, `MouseMiddleButtonDown`
+  and their `Up`). Needs the deki-input that has them.
+
+### Changed
+- Only the left button clicks. Every button did, so a right click pressed the
+  button under it.
+
 ## 0.70.0
 
 ### Added

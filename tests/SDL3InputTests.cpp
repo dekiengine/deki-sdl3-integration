@@ -53,7 +53,7 @@ protected:
         SDL_PushEvent(&e);
     }
 
-    void Mouse(SDL_EventType type, float x, float y)
+    void Mouse(SDL_EventType type, float x, float y, uint8_t button = SDL_BUTTON_LEFT)
     {
         SDL_Event e{};
         e.type = type;
@@ -66,7 +66,7 @@ protected:
         {
             e.button.x = x;
             e.button.y = y;
-            e.button.button = SDL_BUTTON_LEFT;
+            e.button.button = button;
             e.button.down = (type == SDL_EVENT_MOUSE_BUTTON_DOWN);
         }
         SDL_PushEvent(&e);
@@ -81,9 +81,9 @@ protected:
 TEST_F(SDL3InputTest, SpecialKeysMapToTheEnginesCodes)
 {
     const std::pair<SDL_Keycode, uint32_t> map[] = {
-        { SDLK_RETURN, Keys::Enter },   { SDLK_ESCAPE, Keys::Esc }, { SDLK_BACKSPACE, Keys::Backspace },
-        { SDLK_TAB, Keys::Tab },        { SDLK_DELETE, Keys::Delete }, { SDLK_UP, Keys::Up },
-        { SDLK_DOWN, Keys::Down },      { SDLK_LEFT, Keys::Left },  { SDLK_RIGHT, Keys::Right },
+        { SDLK_RETURN, Keys::Enter }, { SDLK_ESCAPE, Keys::Esc },    { SDLK_BACKSPACE, Keys::Backspace },
+        { SDLK_TAB, Keys::Tab },      { SDLK_DELETE, Keys::Delete }, { SDLK_UP, Keys::Up },
+        { SDLK_DOWN, Keys::Down },    { SDLK_LEFT, Keys::Left },     { SDLK_RIGHT, Keys::Right },
     };
     for (const auto& [sdl, deki] : map)
     {
@@ -128,6 +128,46 @@ TEST_F(SDL3InputTest, KeysWithoutACodeAreNotReported)
     input.Update();
     EXPECT_TRUE(events.empty());
     EXPECT_FALSE(input.IsKeyPressed(0));
+}
+
+TEST_F(SDL3InputTest, OnlyTheLeftButtonClicks)
+{
+    Mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, 11.0f, 21.0f, SDL_BUTTON_RIGHT);
+    Mouse(SDL_EVENT_MOUSE_BUTTON_UP, 12.0f, 22.0f, SDL_BUTTON_RIGHT);
+    Mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, 13.0f, 23.0f, SDL_BUTTON_MIDDLE);
+    Mouse(SDL_EVENT_MOUSE_BUTTON_UP, 14.0f, 24.0f, SDL_BUTTON_MIDDLE);
+    // A side button has no event.
+    Mouse(SDL_EVENT_MOUSE_BUTTON_DOWN, 15.0f, 25.0f, SDL_BUTTON_X1);
+    input.Update();
+    ASSERT_EQ(events.size(), 4u);
+    EXPECT_EQ(events[0].type, InputEventType::MouseRightButtonDown);
+    EXPECT_EQ(events[0].x, 11);
+    EXPECT_EQ(events[0].y, 21);
+    EXPECT_TRUE(events[0].pressed);
+    EXPECT_EQ(events[1].type, InputEventType::MouseRightButtonUp);
+    EXPECT_FALSE(events[1].pressed);
+    EXPECT_EQ(events[2].type, InputEventType::MouseMiddleButtonDown);
+    EXPECT_EQ(events[3].type, InputEventType::MouseMiddleButtonUp);
+}
+
+TEST_F(SDL3InputTest, TheWheelSaysHowFarItTurned)
+{
+    SDL_Event e{};
+    e.type = SDL_EVENT_MOUSE_WHEEL;
+    e.wheel.y = -1.5f;
+    e.wheel.mouse_x = 30.0f;
+    e.wheel.mouse_y = 40.0f;
+    SDL_PushEvent(&e);
+    // Sideways.
+    e.wheel.y = 0.0f;
+    e.wheel.x = 1.0f;
+    SDL_PushEvent(&e);
+    input.Update();
+    ASSERT_EQ(events.size(), 1u);
+    EXPECT_EQ(events[0].type, InputEventType::MouseWheel);
+    EXPECT_FLOAT_EQ(events[0].wheel, -1.5f);
+    EXPECT_EQ(events[0].x, 30);
+    EXPECT_EQ(events[0].y, 40);
 }
 
 TEST_F(SDL3InputTest, TheMouseBecomesPointerEvents)

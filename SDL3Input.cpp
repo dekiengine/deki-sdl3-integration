@@ -1,6 +1,6 @@
 #include "SDL3Input.h"
 #include "DekiInput.h"  // from deki-input
-#include "Keys.h"  // from deki-input
+#include "Keys.h"       // from deki-input
 #include "TypedText.h"  // from deki-input
 
 #include <deki/Engine.h>
@@ -44,6 +44,25 @@ void WindowToFramebuffer(SDL_WindowID windowID, float& x, float& y)
 
     x *= static_cast<float>(fbW) / static_cast<float>(winW);
     y *= static_cast<float>(fbH) / static_cast<float>(winH);
+}
+
+// The event of a mouse button. False for one the engine has no event for.
+bool ButtonEvent(uint8_t button, bool down, DekiInput::InputEventType& type)
+{
+    using DekiInput::InputEventType;
+    switch (button)
+    {
+        case SDL_BUTTON_LEFT:
+            type = down ? InputEventType::MouseButtonDown : InputEventType::MouseButtonUp;
+            return true;
+        case SDL_BUTTON_RIGHT:
+            type = down ? InputEventType::MouseRightButtonDown : InputEventType::MouseRightButtonUp;
+            return true;
+        case SDL_BUTTON_MIDDLE:
+            type = down ? InputEventType::MouseMiddleButtonDown : InputEventType::MouseMiddleButtonUp;
+            return true;
+        default: return false;
+    }
 }
 }  // namespace
 
@@ -141,25 +160,36 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
         }
 
         case SDL_EVENT_MOUSE_BUTTON_DOWN:
+        case SDL_EVENT_MOUSE_BUTTON_UP:
         {
+            const bool down = event.type == SDL_EVENT_MOUSE_BUTTON_DOWN;
+            if (!ButtonEvent(event.button.button, down, inputEvent.type))
+            {
+                break;
+            }
             float ex = event.button.x, ey = event.button.y;
             WindowToFramebuffer(event.button.windowID, ex, ey);
-            inputEvent.type = DekiInput::InputEventType::MouseButtonDown;
             inputEvent.x = static_cast<int32_t>(ex);
             inputEvent.y = static_cast<int32_t>(ey);
-            inputEvent.pressed = true;
+            inputEvent.pressed = down;
             NotifyCallbacks(inputEvent);
             break;
         }
 
-        case SDL_EVENT_MOUSE_BUTTON_UP:
+        case SDL_EVENT_MOUSE_WHEEL:
         {
-            float ex = event.button.x, ey = event.button.y;
-            WindowToFramebuffer(event.button.windowID, ex, ey);
-            inputEvent.type = DekiInput::InputEventType::MouseButtonUp;
+            // Sideways only, on a wheel that tilts or a touchpad.
+            if (event.wheel.y == 0.0f)
+            {
+                break;
+            }
+            float ex = event.wheel.mouse_x, ey = event.wheel.mouse_y;
+            WindowToFramebuffer(event.wheel.windowID, ex, ey);
+            inputEvent.type = DekiInput::InputEventType::MouseWheel;
             inputEvent.x = static_cast<int32_t>(ex);
             inputEvent.y = static_cast<int32_t>(ey);
-            inputEvent.pressed = false;
+            // As the system has it, "natural" scrolling included.
+            inputEvent.wheel = event.wheel.y;
             NotifyCallbacks(inputEvent);
             break;
         }
