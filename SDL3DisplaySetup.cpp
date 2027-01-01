@@ -31,6 +31,7 @@ void SDL3DisplaySetup::Setup(SetupCallback onComplete)
     {
         s_SDL3GLDisplay = std::make_unique<SDL3GLDisplay>();
         s_SDL3GLDisplay->SetWindowScale(windowScale);
+        s_SDL3GLDisplay->SetFollowWindow(followWindow);
         s_SDL3GLDisplay->SetDraw2DOnGpu(draw2DOnGpu);
         if (s_SDL3GLDisplay->Initialize(DEKI_SCREEN_WIDTH, DEKI_SCREEN_HEIGHT))
         {
@@ -51,6 +52,7 @@ void SDL3DisplaySetup::Setup(SetupCallback onComplete)
     if (s_SDL3Display)
     {
         s_SDL3Display->SetWindowScale(windowScale);
+        s_SDL3Display->SetFollowWindow(followWindow);
         s_SDL3Display->SetColorFormat(DEKI_SCREEN_COLOR_FORMAT);
     }
     if (s_SDL3Display && s_SDL3Display->Initialize(DEKI_SCREEN_WIDTH, DEKI_SCREEN_HEIGHT))

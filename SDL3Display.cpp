@@ -120,6 +120,20 @@ SDL_GPUDevice* CreateDevice()
 }
 }  // namespace
 
+bool TakeWindowSize(SDL_Window* window, int32_t& width, int32_t& height)
+{
+    int nowWidth = 0;
+    int nowHeight = 0;
+    if (!SDL_GetWindowSizeInPixels(window, &nowWidth, &nowHeight) || nowWidth <= 0 || nowHeight <= 0 ||
+        (nowWidth == width && nowHeight == height))
+    {
+        return false;
+    }
+    width = nowWidth;
+    height = nowHeight;
+    return true;
+}
+
 SDL3Display::~SDL3Display()
 {
     Shutdown();
@@ -142,7 +156,8 @@ bool SDL3Display::Initialize(int32_t width, int32_t height)
     }
 
     // The window shows the emulated screen at a whole-number scale.
-    window = SDL_CreateWindow("Deki", width * m_WindowScale, height * m_WindowScale, 0);
+    window = SDL_CreateWindow("Deki", width * m_WindowScale, height * m_WindowScale,
+                              m_FollowWindow ? SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY : 0);
     if (window == nullptr)
     {
         DEKI_LOG_ERROR("SDL_CreateWindow failed: %s", SDL_GetError());
@@ -183,6 +198,10 @@ bool SDL3Display::Initialize(int32_t width, int32_t height)
         SDL_SetGPUSwapchainParameters(m_Device, window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, SDL_GPU_PRESENTMODE_MAILBOX);
     }
 
+    if (m_FollowWindow)
+    {
+        TakeWindowSize(window, m_DisplayWidth, m_DisplayHeight);
+    }
     initialized = true;
     DEKI_LOG_INTERNAL("SDL3 display initialized: %dx%d screen, window x%d, %s", width, height,
                       static_cast<int>(m_WindowScale), SDL_GetGPUDeviceDriver(m_Device));
@@ -217,6 +236,15 @@ void SDL3Display::Shutdown()
 
     SDL_Quit();
     initialized = false;
+}
+
+void SDL3Display::FollowWindow()
+{
+    if (m_FollowWindow && TakeWindowSize(window, m_DisplayWidth, m_DisplayHeight))
+    {
+        // The same display again: the engine takes its new size.
+        Deki::Engine::GetInstance().SetDisplay(this, "SDL3");
+    }
 }
 
 void SDL3Display::EnsureGameTexture(int width, int height)
@@ -389,6 +417,7 @@ void SDL3Display::Present(const uint8_t* framebuffer, int width, int height, Dek
     }
     const Deki::Rect whole{ 0, 0, width, height };
     Draw(framebuffer, width, height, format, &whole, 1);
+    FollowWindow();
 }
 
 void SDL3Display::PresentRegions(const uint8_t* framebuffer, int width, int height, Deki::ColorFormat format,
@@ -405,6 +434,7 @@ void SDL3Display::PresentRegions(const uint8_t* framebuffer, int width, int heig
     }
     // The window is redrawn from the texture every call, changed or not.
     Draw(framebuffer, width, height, format, rects, count);
+    FollowWindow();
 }
 
 void SDL3Display::GetDisplaySize(int32_t* width, int32_t* height) const

@@ -24,5 +24,7 @@
     "SDL3 Audio Setup": "SDL3 오디오 설정",
     "Sample Rate": "샘플 레이트",
     "Samples per second the game mixes at. 48000 suits most computers; SDL converts to the device's own rate when it differs.": "게임이 믹싱하는 초당 샘플 수입니다. 48000은 대부분의 컴퓨터에 맞으며, 장치 자체의 레이트와 다르면 SDL이 변환합니다.",
-    "The master volume at startup, 0 to 100.": "시작 시 마스터 볼륨(0~100)입니다."
+    "The master volume at startup, 0 to 100.": "시작 시 마스터 볼륨(0~100)입니다.",
+    "Follow Window": "창에 맞추기",
+    "The window can be resized, and the screen is always as large as it, in the monitor's or the phone's own pixels. In a browser it fills the page, or what the page gives the canvas, so a game can fill a phone and turn with it. Its size and shape are then any: lay the scene out for that.": "창 크기를 바꿀 수 있고, 화면은 항상 창과 같은 크기로 모니터나 휴대폰의 실제 픽셀로 표시됩니다. 브라우저에서는 페이지 전체, 또는 페이지가 canvas에 준 영역을 채우므로 게임이 휴대폰 화면을 가득 채우고 회전도 따라갑니다. 크기와 비율이 제각각이 되므로 씬을 그에 맞게 배치하세요."
 }

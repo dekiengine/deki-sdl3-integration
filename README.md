@@ -35,6 +35,16 @@ and E, LT and RT Z and C. Both sticks are also read as sticks
 (`DekiInput::GetStick`), from whichever pad has them pushed furthest. The
 editor's Play view reads gamepads the same way.
 
+Two fingers on a touchscreen are a `Pinch` event, in a browser on a phone too.
+
+## A screen of any size
+
+The window shows the target platform's screen, at `windowScale`. With
+`followWindow` on, it can be resized and the screen is as large as it, in the
+monitor's own pixels. In a browser the game then fills the page, or what the page
+gives the canvas, and turns with a phone. The camera scales to it: see
+[Screens](https://dekiengine.github.io/docs/guide-screens.html).
+
 ## Partial present
 
 `SDL3Display::PresentRegions` uploads only the changed rectangles of an RGB565

@@ -24,5 +24,7 @@
     "SDL3 Audio Setup": "SDL3 オーディオセットアップ",
     "Sample Rate": "サンプルレート",
     "Samples per second the game mixes at. 48000 suits most computers; SDL converts to the device's own rate when it differs.": "ゲームがミックスする 1 秒あたりのサンプル数です。48000 はほとんどのコンピューターに合います。デバイス自身のレートと異なる場合は SDL が変換します。",
-    "The master volume at startup, 0 to 100.": "起動時のマスター音量 (0 から 100) です。"
+    "The master volume at startup, 0 to 100.": "起動時のマスター音量 (0 から 100) です。",
+    "Follow Window": "ウィンドウに合わせる",
+    "The window can be resized, and the screen is always as large as it, in the monitor's or the phone's own pixels. In a browser it fills the page, or what the page gives the canvas, so a game can fill a phone and turn with it. Its size and shape are then any: lay the scene out for that.": "ウィンドウのサイズを変えられるようになり、画面は常にウィンドウと同じ大きさで、モニターやスマートフォン本来のピクセルで表示されます。ブラウザーではページ全体、またはページが canvas に与えた範囲に表示されるので、ゲームをスマートフォンの画面いっぱいに表示でき、回転にも追従します。サイズも縦横比もさまざまになるので、それに合わせてシーンを配置してください。"
 }

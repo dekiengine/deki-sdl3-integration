@@ -72,6 +72,17 @@ protected:
         SDL_PushEvent(&e);
     }
 
+    void Finger(SDL_EventType type, SDL_FingerID id, float x, float y)
+    {
+        SDL_Event e{};
+        e.type = type;
+        e.tfinger.touchID = 1;
+        e.tfinger.fingerID = id;
+        e.tfinger.x = x;
+        e.tfinger.y = y;
+        SDL_PushEvent(&e);
+    }
+
     SDL3Input input;
     std::vector<InputEvent> events;
 };
@@ -306,4 +317,62 @@ TEST_F(SDL3InputTest, NothingIsReadWhenNotInitialized)
     input.Update();
     EXPECT_TRUE(events.empty());
     EXPECT_FALSE(input.IsInitialized());
+}
+
+// Without a render system a finger's place stays as SDL has it, a share of the
+// window; larger numbers here stand for pixels.
+TEST_F(SDL3InputTest, TwoFingersPinch)
+{
+    Finger(SDL_EVENT_FINGER_DOWN, 1, 100.0f, 100.0f);
+    Finger(SDL_EVENT_FINGER_MOTION, 1, 110.0f, 100.0f);
+    input.Update();
+    EXPECT_TRUE(events.empty()) << "one finger is SDL's own Mouse events";
+
+    Finger(SDL_EVENT_FINGER_DOWN, 2, 210.0f, 100.0f);
+    Finger(SDL_EVENT_FINGER_MOTION, 2, 310.0f, 100.0f);
+    Finger(SDL_EVENT_FINGER_MOTION, 1, 210.0f, 100.0f);
+    Finger(SDL_EVENT_FINGER_UP, 1, 210.0f, 100.0f);
+    Finger(SDL_EVENT_FINGER_MOTION, 2, 400.0f, 100.0f);
+    Finger(SDL_EVENT_FINGER_UP, 2, 400.0f, 100.0f);
+    input.Update();
+    ASSERT_EQ(events.size(), 4u);
+    for (const InputEvent& e : events)
+    {
+        EXPECT_EQ(e.type, InputEventType::Pinch);
+        EXPECT_TRUE(e.touch);
+    }
+    EXPECT_FLOAT_EQ(events[0].pinch, 1.0f);
+    EXPECT_EQ(events[0].x, 160);
+    EXPECT_FLOAT_EQ(events[1].pinch, 2.0f);
+    EXPECT_EQ(events[1].x, 210);
+    EXPECT_FLOAT_EQ(events[2].pinch, 0.5f);
+    EXPECT_TRUE(events[2].pressed);
+    EXPECT_FALSE(events[3].pressed) << "a finger was lifted";
+}
+
+TEST_F(SDL3InputTest, AThirdFingerTakesALiftedOnesPlaceWithoutAJump)
+{
+    Finger(SDL_EVENT_FINGER_DOWN, 1, 0.0f, 0.0f);
+    Finger(SDL_EVENT_FINGER_DOWN, 2, 100.0f, 0.0f);
+    Finger(SDL_EVENT_FINGER_DOWN, 3, 400.0f, 0.0f);
+    Finger(SDL_EVENT_FINGER_CANCELED, 1, 0.0f, 0.0f);
+    input.Update();
+    ASSERT_EQ(events.size(), 3u);
+    EXPECT_FALSE(events[1].pressed);
+    EXPECT_TRUE(events[2].pressed);
+    EXPECT_FLOAT_EQ(events[2].pinch, 1.0f);
+    EXPECT_EQ(events[2].x, 250);
+}
+
+TEST_F(SDL3InputTest, AFingersMouseEventsSaySo)
+{
+    SDL_Event e{};
+    e.type = SDL_EVENT_MOUSE_MOTION;
+    e.motion.which = SDL_TOUCH_MOUSEID;
+    SDL_PushEvent(&e);
+    Mouse(SDL_EVENT_MOUSE_MOTION, 1.0f, 1.0f);
+    input.Update();
+    ASSERT_EQ(events.size(), 2u);
+    EXPECT_TRUE(events[0].touch);
+    EXPECT_FALSE(events[1].touch);
 }

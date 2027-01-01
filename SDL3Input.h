@@ -36,7 +36,22 @@ private:
     // when no text comes.
     bool m_PendingKeyIsShortcut = false;
 
+    // The fingers on the screen, in framebuffer pixels: the first two are a
+    // pinch.
+    struct Finger
+    {
+        SDL_TouchID device = 0;
+        SDL_FingerID id = 0;
+        float x = 0.0f;
+        float y = 0.0f;
+    };
+    std::vector<Finger> m_Fingers;
+    // How far apart they were at the last Pinch event.
+    float m_FingersApart = 0.0f;
+
     void ProcessSDLEvent(const SDL_Event& event);
+    void OnFinger(const SDL_TouchFingerEvent& event);
+    void SendPinch(bool isDown, float times);
     void NotifyCallbacks(const DekiInput::InputEvent& event);
     void SyncTextInput();
     void StopTextInput();

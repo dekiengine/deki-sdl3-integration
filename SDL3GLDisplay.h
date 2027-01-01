@@ -29,6 +29,9 @@ public:
 
     /// Window pixels per screen pixel. Set before Initialize; 1 by default.
     void SetWindowScale(int32_t scale) { m_WindowScale = scale > 0 ? scale : 1; }
+    /// Whether the window can be resized, the screen with it. Set before
+    /// Initialize; off by default.
+    void SetFollowWindow(bool follow) { m_FollowWindow = follow; }
     /// Whether the presenter draws the 2D too (GLPresenter::SetDraws2D).
     /// Set before Initialize; on by default.
     void SetDraw2DOnGpu(bool draw) { m_Draw2DOnGpu = draw; }
@@ -64,6 +67,7 @@ private:
     int32_t m_Width = 0;
     int32_t m_Height = 0;
     int32_t m_WindowScale = 1;
+    bool m_FollowWindow = false;
     bool m_Draw2DOnGpu = true;
 };
 

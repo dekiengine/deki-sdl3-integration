@@ -24,5 +24,7 @@
     "SDL3 Audio Setup": "SDL3 音频设置",
     "Sample Rate": "采样率",
     "Samples per second the game mixes at. 48000 suits most computers; SDL converts to the device's own rate when it differs.": "游戏混音所用的每秒采样数。48000 适合大多数电脑；与设备自身的采样率不同时，SDL 会进行转换。",
-    "The master volume at startup, 0 to 100.": "启动时的主音量，0 到 100。"
+    "The master volume at startup, 0 to 100.": "启动时的主音量，0 到 100。",
+    "Follow Window": "跟随窗口",
+    "The window can be resized, and the screen is always as large as it, in the monitor's or the phone's own pixels. In a browser it fills the page, or what the page gives the canvas, so a game can fill a phone and turn with it. Its size and shape are then any: lay the scene out for that.": "窗口可以调整大小，画面始终与窗口一样大，并使用显示器或手机自身的像素。在浏览器中，画面会填满整个页面，或页面分配给 canvas 的区域，因此游戏可以铺满手机屏幕并随手机旋转。画面的大小和形状因此不固定，请据此布置场景。"
 }

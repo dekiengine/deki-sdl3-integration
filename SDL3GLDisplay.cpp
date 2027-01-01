@@ -2,10 +2,38 @@
 
 #if defined(DEKI_CAPABILITY_OPENGL) && !defined(DEKI_EDITOR)
 
+#include "SDL3Display.h"
+
 #include <deki/LogSystem.h>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 namespace DekiSdl3
 {
+
+#ifdef __EMSCRIPTEN__
+namespace
+{
+/// A canvas the page gives no size fills the page. SDL takes the size it has
+/// there for the window's.
+void FillPage()
+{
+    EM_ASM({
+        const canvas = Module["canvas"];
+        canvas.width = canvas.height = 1;
+        if (canvas.clientWidth <= 1 && canvas.clientHeight <= 1)
+        {
+            canvas.style.position = "fixed";
+            canvas.style.inset = "0";
+            canvas.style.width = "100%";
+            canvas.style.height = "100%";
+        }
+    });
+}
+}  // namespace
+#endif
 
 SDL3GLDisplay::~SDL3GLDisplay()
 {
@@ -40,7 +68,15 @@ bool SDL3GLDisplay::Initialize(int32_t width, int32_t height)
     // presenter's own framebuffer.
     SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 0);
 
-    m_Window = SDL_CreateWindow("Deki", width * m_WindowScale, height * m_WindowScale, SDL_WINDOW_OPENGL);
+#ifdef __EMSCRIPTEN__
+    if (m_FollowWindow)
+    {
+        FillPage();
+    }
+#endif
+    m_Window = SDL_CreateWindow("Deki", width * m_WindowScale, height * m_WindowScale,
+                                SDL_WINDOW_OPENGL |
+                                    (m_FollowWindow ? SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY : 0));
     if (!m_Window)
     {
         DEKI_LOG_WARNING("SDL3GLDisplay: no OpenGL window: %s", SDL_GetError());
@@ -93,8 +129,12 @@ bool SDL3GLDisplay::Initialize(int32_t width, int32_t height)
 
     m_Width = width;
     m_Height = height;
-    DEKI_LOG_INFO("SDL3GLDisplay: %dx%d screen in a x%d window, presented through OpenGL", width, height,
-                  m_WindowScale);
+    if (m_FollowWindow)
+    {
+        TakeWindowSize(m_Window, m_Width, m_Height);
+    }
+    DEKI_LOG_INFO("SDL3GLDisplay: %dx%d screen in a x%d window, presented through OpenGL", static_cast<int>(m_Width),
+                  static_cast<int>(m_Height), static_cast<int>(m_WindowScale));
     return true;
 }
 
@@ -125,6 +165,11 @@ void SDL3GLDisplay::Present(const uint8_t* framebuffer, int width, int height, D
     if (m_Presenter)
     {
         m_Presenter->Present(framebuffer, width, height, format);
+    }
+    if (m_FollowWindow && m_Window && TakeWindowSize(m_Window, m_Width, m_Height))
+    {
+        // The same display again: the engine takes its new size.
+        Deki::Engine::GetInstance().SetDisplay(this, "SDL3 OpenGL");
     }
 }
 

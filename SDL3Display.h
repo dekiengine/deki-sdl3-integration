@@ -8,6 +8,10 @@
 namespace DekiSdl3
 {
 
+/// Whether a window is no longer `width` x `height` pixels. They are then what
+/// it is now. Never while it has no size (minimised).
+bool TakeWindowSize(SDL_Window* window, int32_t& width, int32_t& height);
+
 /// A display shown in an SDL3 window, drawn with SDL's GPU API (Direct3D 12
 /// on Windows, Vulkan on Linux, Metal on macOS).
 class SDL3Display : public Deki::IDisplay
@@ -25,6 +29,7 @@ private:
     bool initialized = false;
 
     int32_t m_WindowScale = 1;
+    bool m_FollowWindow = false;
     Deki::ColorFormat m_Format = Deki::ColorFormat::RGB565;
 
     // Size of the current game texture.
@@ -37,6 +42,9 @@ public:
 
     /// Window pixels per screen pixel. Set before Initialize; 1 by default.
     void SetWindowScale(int32_t scale) { m_WindowScale = scale > 0 ? scale : 1; }
+    /// Whether the window can be resized, the screen with it. Set before
+    /// Initialize; off by default.
+    void SetFollowWindow(bool follow) { m_FollowWindow = follow; }
     /// The emulated screen's pixel format. Set before Initialize.
     void SetColorFormat(Deki::ColorFormat format) { m_Format = format; }
 
@@ -66,6 +74,8 @@ public:
     SDL_Window* GetWindow() const { return window; }
 
 private:
+    // After a frame: a screen that follows the window takes its size.
+    void FollowWindow();
     // Creates the game texture again when the frame's size changed; the new
     // one starts black.
     void EnsureGameTexture(int width, int height);

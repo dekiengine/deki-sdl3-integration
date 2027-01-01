@@ -6,6 +6,9 @@
 #include <deki/Engine.h>
 #include <deki/providers/IRenderSystem.h>
 
+#include <algorithm>
+#include <cmath>
+
 namespace DekiSdl3
 {
 
@@ -44,6 +47,16 @@ void WindowToFramebuffer(SDL_WindowID windowID, float& x, float& y)
 
     x *= static_cast<float>(fbW) / static_cast<float>(winW);
     y *= static_cast<float>(fbH) / static_cast<float>(winH);
+}
+
+// A finger's place, which SDL has as a share of its window.
+void FingerToFramebuffer(float& x, float& y)
+{
+    if (const Deki::IRenderSystem* rs = Deki::Engine::GetInstance().GetRenderSystem())
+    {
+        x *= static_cast<float>(rs->GetScreenWidth());
+        y *= static_cast<float>(rs->GetScreenHeight());
+    }
 }
 
 // The event of a mouse button. False for one the engine has no event for.
@@ -95,6 +108,7 @@ void SDL3Input::Shutdown()
 {
     StopTextInput();
     m_HasPendingKey = false;
+    m_Fingers.clear();
     initialized = false;
 }
 
@@ -155,6 +169,7 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
             inputEvent.type = DekiInput::InputEventType::MouseMove;
             inputEvent.x = static_cast<int32_t>(ex);
             inputEvent.y = static_cast<int32_t>(ey);
+            inputEvent.touch = event.motion.which == SDL_TOUCH_MOUSEID;
             NotifyCallbacks(inputEvent);
             break;
         }
@@ -172,6 +187,7 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
             inputEvent.x = static_cast<int32_t>(ex);
             inputEvent.y = static_cast<int32_t>(ey);
             inputEvent.pressed = down;
+            inputEvent.touch = event.button.which == SDL_TOUCH_MOUSEID;
             NotifyCallbacks(inputEvent);
             break;
         }
@@ -193,6 +209,11 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
             NotifyCallbacks(inputEvent);
             break;
         }
+
+        case SDL_EVENT_FINGER_DOWN:
+        case SDL_EVENT_FINGER_MOTION:
+        case SDL_EVENT_FINGER_UP:
+        case SDL_EVENT_FINGER_CANCELED: OnFinger(event.tfinger); break;
 
         case SDL_EVENT_KEY_DOWN:
         {
@@ -247,6 +268,70 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
         }
         break;
     }
+}
+
+void SDL3Input::OnFinger(const SDL_TouchFingerEvent& event)
+{
+    Finger finger{ event.touchID, event.fingerID, event.x, event.y };
+    FingerToFramebuffer(finger.x, finger.y);
+    const auto known = std::ranges::find_if(m_Fingers, [&finger](const Finger& other)
+                                            { return other.device == finger.device && other.id == finger.id; });
+    const bool isPinching = m_Fingers.size() >= 2;
+    const bool isOfPinch = known - m_Fingers.begin() < 2;
+    const auto apart = [this] { return std::hypot(m_Fingers[1].x - m_Fingers[0].x, m_Fingers[1].y - m_Fingers[0].y); };
+
+    if (event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED)
+    {
+        if (known == m_Fingers.end())
+        {
+            return;
+        }
+        if (isPinching && isOfPinch)
+        {
+            SendPinch(false, 1.0f);
+        }
+        m_Fingers.erase(known);
+        // A third one takes its place.
+        if (isPinching && isOfPinch && m_Fingers.size() >= 2)
+        {
+            m_FingersApart = apart();
+            SendPinch(true, 1.0f);
+        }
+        return;
+    }
+    if (known == m_Fingers.end())
+    {
+        m_Fingers.push_back(finger);
+        if (m_Fingers.size() == 2)
+        {
+            m_FingersApart = apart();
+            SendPinch(true, 1.0f);
+        }
+        return;
+    }
+    *known = finger;
+    if (isPinching && isOfPinch)
+    {
+        // Two fingers never are at one place; without this a driver that says
+        // so would make the next step endless.
+        const float now = std::max(apart(), 1.0f);
+        const float times = now / std::max(m_FingersApart, 1.0f);
+        m_FingersApart = now;
+        SendPinch(true, times);
+    }
+}
+
+void SDL3Input::SendPinch(bool isDown, float times)
+{
+    DekiInput::InputEvent event{};
+    event.type = DekiInput::InputEventType::Pinch;
+    event.timestamp = static_cast<uint32_t>(SDL_GetTicks());
+    event.x = static_cast<int32_t>((m_Fingers[0].x + m_Fingers[1].x) * 0.5f);
+    event.y = static_cast<int32_t>((m_Fingers[0].y + m_Fingers[1].y) * 0.5f);
+    event.pressed = isDown;
+    event.pinch = times;
+    event.touch = true;
+    NotifyCallbacks(event);
 }
 
 void SDL3Input::NotifyCallbacks(const DekiInput::InputEvent& event)

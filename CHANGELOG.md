@@ -8,6 +8,16 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **A screen that follows its window** (`followWindow` of `SDL3DisplaySetup`, off
+  by default): the window can be resized, and in a browser the game fills the
+  page, in the phone's own pixels, and turns with it.
+- **Pinching with two fingers** on a touchscreen, as deki-input's `Pinch` event.
+  A finger's Mouse events say so (`InputEvent::touch`). Needs the deki-input
+  released with it.
+
 ## 0.72.2
 
 ### Fixed
