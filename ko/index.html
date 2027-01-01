@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-sdl3-integration<span id="projectnumber">&#160;0.72.1</span>
+   <div id="projectname">deki-sdl3-integration<span id="projectnumber">&#160;0.72.2</span>
    </div>
    <div id="projectbrief">Deki 패키지 레퍼런스</div>
   </td>
@@ -142,7 +142,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <img src="deki-sdl3-integration.png" alt=""/>
 </div>
     <p>SDL3(3.2.8) 기반의 데스크톱 디스플레이, 입력, 파일 시스템.</p>
-<p>저장소: <a href="https://github.com/dekiengine/deki-sdl3-integration">github.com/dekiengine/deki-sdl3-integration</a> · 최신 릴리스: 0.72.0 · 엔진 0.72.0 이상 필요 · 의존: <a href="https://dekiengine.github.io/deki-input/ko/">deki-input</a></p>
+<p>저장소: <a href="https://github.com/dekiengine/deki-sdl3-integration">github.com/dekiengine/deki-sdl3-integration</a> · 최신 릴리스: 0.72.2 · 엔진 0.72.0 이상 필요 · 의존: <a href="https://dekiengine.github.io/deki-input/ko/">deki-input</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-sdl3-integration &lt;project&gt;</span> 또는 패키지 관리자로 설치합니다. 엔진 자체의 컴포넌트와 C++ API는 <a href="https://dekiengine.github.io/docs/ko/">Deki 문서</a>에 있습니다.</p>
 <p>에디터에는 <b>SDL3 Integration</b>(으)로 표시됩니다.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -218,27 +218,27 @@ SDL3InputSetup</h2>
 변경 내역</h1>
 <p>변경 내역은 영어로 되어 있습니다.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.72.0</h2>
+0.72.2</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Fixed</h2>
+<ul>
+<li><b>In a browser, frames follow the screen.</b> They ran on a timer, which drew some that were never shown and out of step with the rest.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.72.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>The mouse wheel, and the right and middle buttons as events of their own</b> (deki-input's <span class="tt">MouseWheel</span>, <span class="tt">MouseRightButtonDown</span>, <span class="tt">MouseMiddleButtonDown</span> and their <span class="tt">Up</span>). Needs the deki-input that has them.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Changed</h2>
 <ul>
 <li>Only the left button clicks. Every button did, so a right click pressed the button under it.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-0.70.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Added</h2>
-<ul>
-<li><b>Ctrl+V (Cmd+V on a Mac) pastes into a text box.</b> The clipboard is read only then, and only while a text box has the focus.</li>
-</ul>
 <p>이전 릴리스: <a href="https://github.com/dekiengine/deki-sdl3-integration/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.72.1). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
+<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.72.2). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
