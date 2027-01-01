@@ -8,7 +8,7 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.72.2
 
 ### Fixed
 - **In a browser, frames follow the screen.** They ran on a timer, which drew
