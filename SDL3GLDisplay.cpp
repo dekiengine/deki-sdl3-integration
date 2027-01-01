@@ -54,8 +54,15 @@ bool SDL3GLDisplay::Initialize(int32_t width, int32_t height)
         Shutdown();
         return false;
     }
+#ifdef __EMSCRIPTEN__
+    // In a browser this waits for nothing. It says what calls the next frame:
+    // 1 is the browser's own frame clock. 0 is a timer, which draws frames
+    // that are never shown and out of step with the screen.
+    SDL_GL_SetSwapInterval(1);
+#else
     // As SDL3Display: never wait for the vertical blank; the engine paces.
     SDL_GL_SetSwapInterval(0);
+#endif
 
     DekiGL::GLContext::Host host;
     host.load = [](const char* name) { return reinterpret_cast<void*>(SDL_GL_GetProcAddress(name)); };
