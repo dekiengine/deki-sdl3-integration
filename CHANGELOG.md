@@ -15,8 +15,8 @@ alongside one that has them.
   by default): the window can be resized, and in a browser the game fills the
   page, in the phone's own pixels, and turns with it.
 - **Pinching with two fingers** on a touchscreen, as deki-input's `Pinch` event.
-  A finger's Mouse events say so (`InputEvent::touch`). Needs the deki-input
-  released with it.
+  A finger's Mouse events say so (`InputEvent::touch`). Needs deki-input
+  0.72.1; with an earlier one both are left out.
 
 ## 0.72.2
 

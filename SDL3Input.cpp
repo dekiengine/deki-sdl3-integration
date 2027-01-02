@@ -59,6 +59,34 @@ void FingerToFramebuffer(float& x, float& y)
     }
 }
 
+// deki-input before 0.72.1 knows no fingers: its events then stay as they were,
+// and there are none for a pinch. Templates, so that what is missing there is
+// left out.
+template <typename Event>
+void SetTouch(Event& event, bool isTouch)
+{
+    if constexpr (requires { event.touch; })
+    {
+        event.touch = isTouch;
+    }
+}
+
+template <typename Event>
+bool MakePinch(Event& event, float times)
+{
+    using Type = decltype(event.type);
+    if constexpr (requires {
+                      Type::Pinch;
+                      event.pinch;
+                  })
+    {
+        event.type = Type::Pinch;
+        event.pinch = times;
+        return true;
+    }
+    return false;
+}
+
 // The event of a mouse button. False for one the engine has no event for.
 bool ButtonEvent(uint8_t button, bool down, DekiInput::InputEventType& type)
 {
@@ -169,7 +197,7 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
             inputEvent.type = DekiInput::InputEventType::MouseMove;
             inputEvent.x = static_cast<int32_t>(ex);
             inputEvent.y = static_cast<int32_t>(ey);
-            inputEvent.touch = event.motion.which == SDL_TOUCH_MOUSEID;
+            SetTouch(inputEvent, event.motion.which == SDL_TOUCH_MOUSEID);
             NotifyCallbacks(inputEvent);
             break;
         }
@@ -187,7 +215,7 @@ void SDL3Input::ProcessSDLEvent(const SDL_Event& event)
             inputEvent.x = static_cast<int32_t>(ex);
             inputEvent.y = static_cast<int32_t>(ey);
             inputEvent.pressed = down;
-            inputEvent.touch = event.button.which == SDL_TOUCH_MOUSEID;
+            SetTouch(inputEvent, event.button.which == SDL_TOUCH_MOUSEID);
             NotifyCallbacks(inputEvent);
             break;
         }
@@ -324,13 +352,15 @@ void SDL3Input::OnFinger(const SDL_TouchFingerEvent& event)
 void SDL3Input::SendPinch(bool isDown, float times)
 {
     DekiInput::InputEvent event{};
-    event.type = DekiInput::InputEventType::Pinch;
+    if (!MakePinch(event, times))
+    {
+        return;
+    }
     event.timestamp = static_cast<uint32_t>(SDL_GetTicks());
     event.x = static_cast<int32_t>((m_Fingers[0].x + m_Fingers[1].x) * 0.5f);
     event.y = static_cast<int32_t>((m_Fingers[0].y + m_Fingers[1].y) * 0.5f);
     event.pressed = isDown;
-    event.pinch = times;
-    event.touch = true;
+    SetTouch(event, true);
     NotifyCallbacks(event);
 }
 
